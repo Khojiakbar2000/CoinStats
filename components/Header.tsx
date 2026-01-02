@@ -10,9 +10,9 @@ const Header = () => {
 
   return (
     <header>
-      <div className="main-container inner">
-        <Link href="/">
-          <Image src="/logo.svg" alt="CoinPulse logo" width={132} height={40} />
+      <div className="inner">
+        <Link href="/" className="flex items-center">
+          <span className="text-2xl font-bold text-[var(--text-primary)]">MarketMind</span>
         </Link>
 
         <nav>
@@ -20,13 +20,10 @@ const Header = () => {
             href="/"
             className={cn('nav-link', {
               'is-active': pathname === '/',
-              'is-home': true,
             })}
           >
-            Home
+            Markets
           </Link>
-
-          <p>Search Modal</p>
 
           <Link
             href="/coins"
@@ -34,7 +31,7 @@ const Header = () => {
               'is-active': pathname === '/coins',
             })}
           >
-            All Coins
+            Insights
           </Link>
         </nav>
       </div>

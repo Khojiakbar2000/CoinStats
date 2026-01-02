@@ -45,45 +45,30 @@ const LiveDataWrapper = ({ children, coinId, poolId, coin, coinOHLCData }: LiveD
   ];
 
   return (
-    <section id="live-data-wrapper">
-      <CoinHeader
-        name={coin.name}
-        image={coin.image.large}
-        livePrice={price?.usd ?? coin.market_data.current_price.usd}
-        livePriceChangePercentage24h={
-          price?.change24h ?? coin.market_data.price_change_percentage_24h_in_currency.usd
-        }
-        priceChangePercentage30d={coin.market_data.price_change_percentage_30d_in_currency.usd}
-        priceChange24h={coin.market_data.price_change_24h_in_currency.usd}
-      />
-      <Separator className="divider" />
-
-      <div className="trend">
+    <section id="live-data-wrapper" className="chart-wrapper-section">
+      <div className="chart-container-full">
         <CandlestickChart
           coinId={coinId}
           data={coinOHLCData}
           liveOhlcv={ohlcv}
           mode="live"
-          initialPeriod="daily"
+          initialPeriod="monthly"
           liveInterval={liveInterval}
           setLiveInterval={setLiveInterval}
-        >
-          <h4>Trend Overview</h4>
-        </CandlestickChart>
+        />
       </div>
 
-      <Separator className="divider" />
-
-      {tradeColumns && (
-        <div className="trades">
-          <h4>Recent Trades</h4>
-
-          <DataTable
-            columns={tradeColumns}
-            data={trades}
-            rowKey={(_, index) => index}
-            tableClassName="trades-table"
-          />
+      {tradeColumns && trades.length > 0 && (
+        <div className="trades-section">
+          <h4 className="trades-title">Recent Trades</h4>
+          <div className="trades-table-wrapper">
+            <DataTable
+              columns={tradeColumns}
+              data={trades}
+              rowKey={(_, index) => index}
+              tableClassName="trades-table"
+            />
+          </div>
         </div>
       )}
     </section>

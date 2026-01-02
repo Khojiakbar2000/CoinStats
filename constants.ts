@@ -21,14 +21,14 @@ export const navItems = [
 ];
 
 const CHART_COLORS = {
-  background: '#0b1116',
-  text: '#8f9fb1',
-  grid: '#1a2332',
-  border: '#1a2332',
-  crosshairVertical: '#ffffff40',
-  crosshairHorizontal: '#ffffff20',
-  candleUp: '#158A6E',
-  candleDown: '#EB1C36',
+  background: 'transparent',
+  text: '#475569',
+  grid: '#F1F5F9', // Lighter gridlines
+  border: '#E6E8EC',
+  crosshairVertical: '#94A3B820',
+  crosshairHorizontal: '#94A3B810',
+  candleUp: '#16A34A', // Muted green
+  candleDown: '#DC2626', // Muted red
 } as const;
 
 export const getCandlestickConfig = (): CandlestickSeriesPartialOptions => ({
@@ -38,6 +38,7 @@ export const getCandlestickConfig = (): CandlestickSeriesPartialOptions => ({
   wickDownColor: CHART_COLORS.candleDown,
   borderVisible: true,
   wickVisible: true,
+  priceLineVisible: false,
 });
 
 export const getChartConfig = (
@@ -49,24 +50,30 @@ export const getChartConfig = (
   layout: {
     background: { type: ColorType.Solid, color: CHART_COLORS.background },
     textColor: CHART_COLORS.text,
-    fontSize: 12,
-    fontFamily: 'Inter, Roboto, "Helvetica Neue", Arial',
+    fontSize: 13,
+    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   },
   grid: {
     vertLines: { visible: false },
-    horzLines: {
+    horzLines: { 
       visible: true,
       color: CHART_COLORS.grid,
-      style: 2,
+      style: 0,
+      lineWidth: 1,
     },
   },
   rightPriceScale: {
     borderColor: CHART_COLORS.border,
+    scaleMargins: {
+      top: 0.1,
+      bottom: 0.1,
+    },
   },
   timeScale: {
     borderColor: CHART_COLORS.border,
     timeVisible,
     secondsVisible: false,
+    rightOffset: 12,
   },
   handleScroll: true,
   handleScale: true,
@@ -95,13 +102,13 @@ export const PERIOD_CONFIG: Record<
   Period,
   { days: number | string; interval?: 'hourly' | 'daily' }
 > = {
-  daily: { days: 1, interval: 'hourly' },
-  weekly: { days: 7, interval: 'hourly' },
-  monthly: { days: 30, interval: 'hourly' },
-  '3months': { days: 90, interval: 'daily' },
-  '6months': { days: 180, interval: 'daily' },
-  yearly: { days: 365 },
-  max: { days: 'max' },
+  daily: { days: 1 }, // No interval - API returns minute data by default
+  weekly: { days: 7 }, // No interval - Free API doesn't support interval parameter
+  monthly: { days: 30 }, // No interval - Free API doesn't support interval parameter
+  '3months': { days: 90 }, // No interval - Free API doesn't support interval parameter
+  '6months': { days: 180 }, // No interval - Free API doesn't support interval parameter
+  yearly: { days: 365 }, // No interval - Free API doesn't support interval parameter
+  max: { days: 365 }, // Free API limited to 365 days max (Pro API supports 'max' but we use 365 for compatibility)
 };
 
 export const PERIOD_BUTTONS: { value: Period; label: string }[] = [

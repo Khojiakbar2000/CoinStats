@@ -26,7 +26,7 @@ const Categories = async () => {
           const isTrendingUp = category.market_cap_change_24h > 0;
 
           return (
-            <div className={cn('change-cell', isTrendingUp ? 'text-green-500' : 'text-red-500')}>
+            <div className={cn('change-cell', isTrendingUp ? 'text-[var(--green-soft)]' : 'text-[var(--red-soft)]')}>
               <p className="flex items-center">
                 {formatPercentage(category.market_cap_change_24h)}
                 {isTrendingUp ? (
@@ -55,12 +55,14 @@ const Categories = async () => {
       <div id="categories" className="custom-scrollbar">
         <h4>Top Categories</h4>
 
-        <DataTable
-          columns={columns}
-          data={categories?.slice(0, 10)}
-          rowKey={(_, index) => index}
-          tableClassName="mt-3"
-        />
+        <div className="topCategoriesWrapper">
+          <DataTable
+            columns={columns}
+            data={categories?.slice(0, 10)}
+            rowKey={(_, index) => index}
+            tableClassName="categories-table mt-3"
+          />
+        </div>
       </div>
     );
   } catch (error) {

@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const WS_BASE = `${process.env.NEXT_PUBLIC_COINGECKO_WEBSOCKET_URL}?x_cg_pro_api_key=${process.env.NEXT_PUBLIC_COINGECKO_API_KEY}`;
+// Get WebSocket URL and API key from environment variables
+const WS_URL = process.env.NEXT_PUBLIC_COINGECKO_WEBSOCKET_URL;
+const WS_API_KEY = process.env.NEXT_PUBLIC_COINGECKO_API_KEY;
+
+// Determine which API header to use (demo for free API, pro for pro API)
+// Default to demo API key format
+const WS_API_KEY_PARAM = WS_API_KEY ? `x_cg_demo_api_key=${WS_API_KEY}` : '';
+
+const WS_BASE = WS_URL && WS_API_KEY ? `${WS_URL}?${WS_API_KEY_PARAM}` : null;
 
 export const useCoinGeckoWebSocket = ({
   coinId,
@@ -19,6 +27,12 @@ export const useCoinGeckoWebSocket = ({
   const [isWsReady, setIsWsReady] = useState(false);
 
   useEffect(() => {
+    // Only connect if WebSocket URL is configured
+    if (!WS_BASE) {
+      console.warn('CoinGecko WebSocket URL is not configured. Set NEXT_PUBLIC_COINGECKO_WEBSOCKET_URL in your .env.local file.');
+      return;
+    }
+
     const ws = new WebSocket(WS_BASE);
     wsRef.current = ws;
 

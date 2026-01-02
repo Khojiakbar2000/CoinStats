@@ -39,7 +39,7 @@ const TrendingCoins = async () => {
         const isTrendingUp = item.data.price_change_percentage_24h.usd > 0;
 
         return (
-          <div className={cn('price-change', isTrendingUp ? 'text-green-500' : 'text-red-500')}>
+          <div className={cn('price-change', isTrendingUp ? 'text-[var(--green-soft)]' : 'text-[var(--red-soft)]')}>
             <p className="flex items-center">
               {formatPercentage(item.data.price_change_percentage_24h.usd)}
               {isTrendingUp ? (
@@ -63,14 +63,16 @@ const TrendingCoins = async () => {
     <div id="trending-coins">
       <h4>Trending Coins</h4>
 
-      <DataTable
-        data={trendingCoins.coins.slice(0, 6) || []}
-        columns={columns}
-        rowKey={(coin) => coin.item.id}
-        tableClassName="trending-coins-table"
-        headerCellClassName="py-3!"
-        bodyCellClassName="py-2!"
-      />
+      <div className="trending-table">
+        <DataTable
+          data={trendingCoins.coins.slice(0, 4) || []}
+          columns={columns}
+          rowKey={(coin) => coin.item.id}
+          tableClassName="trending-coins-table"
+          headerCellClassName="py-2!"
+          bodyCellClassName="py-1.5!"
+        />
+      </div>
     </div>
   );
 };

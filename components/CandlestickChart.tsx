@@ -16,7 +16,7 @@ const CandlestickChart = ({
   children,
   data,
   coinId,
-  height = 360,
+  height = 400,
   initialPeriod = 'daily',
   liveOhlcv = null,
   mode = 'historical',
@@ -31,23 +31,41 @@ const CandlestickChart = ({
   const [period, setPeriod] = useState(initialPeriod);
   const [ohlcData, setOhlcData] = useState<OHLCData[]>(data ?? []);
   const [isPending, startTransition] = useTransition();
+  const fetchErrorRef = useRef<string | null>(null);
 
   const fetchOHLCData = async (selectedPeriod: Period) => {
+    // Prevent retrying if we already have an error for this period
+    if (fetchErrorRef.current === selectedPeriod) {
+      return;
+    }
+
     try {
       const { days, interval } = PERIOD_CONFIG[selectedPeriod];
 
-      const newData = await fetcher<OHLCData[]>(`/coins/${coinId}/ohlc`, {
+      const params: Record<string, string | number> = {
         vs_currency: 'usd',
         days,
-        interval,
         precision: 'full',
-      });
+      };
+      
+      // Only include interval if it's defined (Free API doesn't support interval parameter)
+      if (interval) {
+        params.interval = interval;
+      }
+
+      const newData = await fetcher<OHLCData[]>(`/coins/${coinId}/ohlc`, params);
+
+      // Clear error on success
+      fetchErrorRef.current = null;
 
       startTransition(() => {
         setOhlcData(newData ?? []);
       });
     } catch (e) {
+      // Store the error to prevent retry loops
+      fetchErrorRef.current = selectedPeriod;
       console.error('Failed to fetch OHLCData', e);
+      // Don't update state on error to prevent re-renders that might trigger retries
     }
   };
 
@@ -64,9 +82,12 @@ const CandlestickChart = ({
 
     const showTime = ['daily', 'weekly', 'monthly'].includes(period);
 
+    // Get the full width of the container
+    const containerWidth = container.clientWidth;
+
     const chart = createChart(container, {
-      ...getChartConfig(height, showTime),
-      width: container.clientWidth,
+      ...getChartConfig(height || 420, showTime),
+      width: containerWidth,
     });
     const series = chart.addSeries(CandlestickSeries, getCandlestickConfig());
 
@@ -82,7 +103,10 @@ const CandlestickChart = ({
 
     const observer = new ResizeObserver((entries) => {
       if (!entries.length) return;
-      chart.applyOptions({ width: entries[0].contentRect.width });
+      const width = entries[0].contentRect.width;
+      if (width > 0) {
+        chart.applyOptions({ width });
+      }
     });
     observer.observe(container);
 
@@ -131,42 +155,76 @@ const CandlestickChart = ({
   }, [ohlcData, period, liveOhlcv, mode]);
 
   return (
-    <div id="candlestick-chart">
-      <div className="chart-header">
-        <div className="flex-1">{children}</div>
+    <div id="candlestick-chart" className={children ? 'chart-card' : 'chart-full-width'}>
+      {children && (
+        <div className="chart-header">
+          <div className="coin-info">{children}</div>
 
-        <div className="button-group">
-          <span className="text-sm mx-2 font-medium text-purple-100/50">Period:</span>
-          {PERIOD_BUTTONS.map(({ value, label }) => (
-            <button
-              key={value}
-              className={period === value ? 'config-button-active' : 'config-button'}
-              onClick={() => handlePeriodChange(value)}
-              disabled={isPending}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {liveInterval && (
-          <div className="button-group">
-            <span className="text-sm mx-2 font-medium text-purple-100/50">Update Frequency:</span>
-            {LIVE_INTERVAL_BUTTONS.map(({ value, label }) => (
+          <div className="period-selector">
+            {PERIOD_BUTTONS.map(({ value, label }) => (
               <button
                 key={value}
-                className={liveInterval === value ? 'config-button-active' : 'config-button'}
-                onClick={() => setLiveInterval && setLiveInterval(value)}
+                className={period === value ? 'period-button-active' : 'period-button'}
+                onClick={() => handlePeriodChange(value)}
                 disabled={isPending}
               >
                 {label}
               </button>
             ))}
           </div>
-        )}
-      </div>
 
-      <div ref={chartContainerRef} className="chart" style={{ height }} />
+          {liveInterval && (
+            <div className="live-interval-selector">
+              {LIVE_INTERVAL_BUTTONS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  className={liveInterval === value ? 'period-button-active' : 'period-button'}
+                  onClick={() => setLiveInterval && setLiveInterval(value)}
+                  disabled={isPending}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Text tabs for full-width chart - positioned top-right */}
+      {!children && (
+        <div className="chart-controls-wrapper">
+          <div className="text-tabs-selector">
+            {PERIOD_BUTTONS.map(({ value, label }) => (
+              <button
+                key={value}
+                className={period === value ? 'text-tab-active' : 'text-tab'}
+                onClick={() => handlePeriodChange(value)}
+                disabled={isPending}
+              >
+                {label}
+              </button>
+            ))}
+            {liveInterval && (
+              <div className="text-tabs-interval">
+                {LIVE_INTERVAL_BUTTONS.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    className={liveInterval === value ? 'text-tab-active' : 'text-tab'}
+                    onClick={() => setLiveInterval && setLiveInterval(value)}
+                    disabled={isPending}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className={children ? 'chart-body' : 'chart-body-full'}>
+        <div ref={chartContainerRef} className="chart" style={{ height: height || 500 }} />
+      </div>
     </div>
   );
 };

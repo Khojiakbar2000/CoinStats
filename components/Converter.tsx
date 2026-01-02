@@ -22,8 +22,8 @@ const Converter = ({ symbol, icon, priceList }: ConverterProps) => {
   const convertedPrice = (parseFloat(amount) || 0) * (priceList[currency] || 0);
 
   return (
-    <div id="converter">
-      <h4>{symbol.toUpperCase()} Converter</h4>
+    <div id="converter" className="converter-compact">
+      <h4 className="converter-title">{symbol.toUpperCase()} Converter</h4>
 
       <div className="panel">
         <div className="input-wrapper">

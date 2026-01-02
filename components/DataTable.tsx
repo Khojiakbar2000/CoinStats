@@ -27,7 +27,7 @@ const DataTable = <T,>({
             <TableHead
               key={i}
               className={cn(
-                'bg-dark-400 text-purple-100 py-4 first:pl-5 last:pr-5',
+                'bg-[var(--bg-muted)] text-[var(--text-secondary)] py-4 first:pl-6 last:pr-6 font-semibold text-sm uppercase tracking-wide',
                 headerCellClassName,
                 column.headClassName,
               )}
@@ -42,14 +42,14 @@ const DataTable = <T,>({
           <TableRow
             key={rowKey(row, rowIndex)}
             className={cn(
-              'overflow-hidden rounded-lg border-b border-purple-100/5 hover:bg-dark-400/30! relative',
+              'overflow-hidden border-b border-[var(--border)] hover:bg-[var(--bg-muted)]! transition-colors relative',
               bodyRowClassName,
             )}
           >
             {columns.map((column, columnIndex) => (
               <TableCell
                 key={columnIndex}
-                className={cn('py-4 first:pl-5 last:pr-5', bodyCellClassName, column.cellClassName)}
+                className={cn('py-4 first:pl-6 last:pr-6 text-[var(--text-primary)]', bodyCellClassName, column.cellClassName)}
               >
                 {column.cell(row, rowIndex)}
               </TableCell>

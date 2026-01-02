@@ -16,15 +16,19 @@ export function formatCurrency(
     return showSymbol !== false ? '$0.00' : '0.00';
   }
 
+  // Use 'en-US' locale to ensure consistent server/client rendering
+  const locale = 'en-US';
+  const currencyCode = currency?.toUpperCase() || 'USD';
+
   if (showSymbol === undefined || showSymbol === true) {
-    return value.toLocaleString(undefined, {
+    return value.toLocaleString(locale, {
       style: 'currency',
-      currency: currency?.toUpperCase() || 'USD',
+      currency: currencyCode,
       minimumFractionDigits: digits ?? 2,
       maximumFractionDigits: digits ?? 2,
     });
   }
-  return value.toLocaleString(undefined, {
+  return value.toLocaleString(locale, {
     minimumFractionDigits: digits ?? 2,
     maximumFractionDigits: digits ?? 2,
   });
